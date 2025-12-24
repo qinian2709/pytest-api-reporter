@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>接口自动化测试报告</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header .meta {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: transform 0.2s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .summary-card .label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .summary-card .value {
+            font-size: 36px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .summary-card.total .value { color: #667eea; }
+        .summary-card.passed .value { color: #52c41a; }
+        .summary-card.failed .value { color: #ff4d4f; }
+        .summary-card.skipped .value { color: #faad14; }
+        .summary-card.error .value { color: #ff7875; }
+
+        .summary-card .rate {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .chart-section {
+            padding: 30px;
+            border-top: 1px solid #e8e8e8;
+        }
+
+        .chart-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 300px;
+            background: #fafafa;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .test-cases {
+            padding: 30px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 1px solid #d9d9d9;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .filter-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .test-case-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .test-case-table thead {
+            background: #fafafa;
+        }
+
+        .test-case-table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e8e8e8;
+        }
+
+        .test-case-table td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .test-case-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .test-case-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-badge.passed {
+            background: #f6ffed;
+            color: #52c41a;
+            border: 1px solid #b7eb8f;
+        }
+
+        .status-badge.failed {
+            background: #fff2f0;
+            color: #ff4d4f;
+            border: 1px solid #ffccc7;
+        }
+
+        .status-badge.skipped {
+            background: #fffbe6;
+            color: #faad14;
+            border: 1px solid #ffe58f;
+        }
+
+        .status-badge.error {
+            background: #fff1f0;
+            color: #ff7875;
+            border: 1px solid #ffccc7;
+        }
+
+        .method-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+        }
+
+        .method-badge.get { background: #e6f7ff; color: #1890ff; }
+        .method-badge.post { background: #f6ffed; color: #52c41a; }
+        .method-badge.put { background: #fffbe6; color: #faad14; }
+        .method-badge.delete { background: #fff2f0; color: #ff4d4f; }
+        .method-badge.patch { background: #f9f0ff; color: #722ed1; }
+
+        .duration {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .error-detail {
+            background: #fff2f0;
+            border-left: 4px solid #ff4d4f;
+            padding: 12px;
+            margin-top: 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #ff4d4f;
+            white-space: pre-wrap;
+            word-break: break-all;
+            display: none;
+        }
+
+        .error-detail.show {
+            display: block;
+        }
+
+        .expand-btn {
+            color: #667eea;
+            cursor: pointer;
+            font-size: 12px;
+            text-decoration: none;
+        }
+
+        .expand-btn:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            padding: 20px 30px;
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            border-top: 1px solid #e8e8e8;
+            background: #fafafa;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .no-data-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .test-case-table {
+                font-size: 12px;
+            }
+
+            .test-case-table th,
+            .test-case-table td {
+                padding: 10px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>接口自动化测试报告</h1>
+            <div class="meta">
+                <span>执行时间: <span id="executionTime">-</span></span>
+                <span style="margin: 0 15px;">|</span>
+                <span>报告生成时间: <span id="reportTime">-</span></span>
+            </div>
+        </div>
+
+        <div class="summary">
+            <div class="summary-card total">
+                <div class="label">总用例数</div>
+                <div class="value" id="totalCases">0</div>
+            </div>
+            <div class="summary-card passed">
+                <div class="label">通过</div>
+                <div class="value" id="passedCases">0</div>
+                <div class="rate" id="passedRate">0%</div>
+            </div>
+            <div class="summary-card failed">
+                <div class="label">失败</div>
+                <div class="value" id="failedCases">0</div>
+                <div class="rate" id="failedRate">0%</div>
+            </div>
+            <div class="summary-card skipped">
+                <div class="label">跳过</div>
+                <div class="value" id="skippedCases">0</div>
+                <div class="rate" id="skippedRate">0%</div>
+            </div>
+            <div class="summary-card error">
+                <div class="label">错误</div>
+                <div class="value" id="errorCases">0</div>
+                <div class="rate" id="errorRate">0%</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">总耗时</div>
+                <div class="value" id="totalDuration" style="color: #667eea;">0s</div>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <div class="section-title">测试结果统计</div>
+            <div class="chart-container" id="chartContainer">
+                <canvas id="resultChart" width="400" height="300"></canvas>
+            </div>
+        </div>
+
+        <div class="test-cases">
+            <div class="section-title">测试用例详情</div>
+            <div class="filter-bar">
+                <button class="filter-btn active" data-filter="all">全部</button>
+                <button class="filter-btn" data-filter="passed">通过</button>
+                <button class="filter-btn" data-filter="failed">失败</button>
+                <button class="filter-btn" data-filter="skipped">跳过</button>
+                <button class="filter-btn" data-filter="error">错误</button>
+            </div>
+            <table class="test-case-table">
+                <thead>
+                    <tr>
+                        <th style="width: 5%;">序号</th>
+                        <th style="width: 10%;">状态</th>
+                        <th style="width: 10%;">方法</th>
+                        <th style="width: 25%;">接口路径</th>
+                        <th style="width: 20%;">用例名称</th>
+                        <th style="width: 10%;">耗时</th>
+                        <th style="width: 20%;">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="testCasesBody">
+                    <!-- 测试用例数据将通过JavaScript动态渲染 -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            <p>本报告由接口自动化测试框架自动生成</p>
+        </div>
+    </div>
+
+    <script>
+        // 加载测试报告数据
+        try {
+            window.testReportData = JSON.parse("{\"meta\":{\"executionTime\":\"2025-12-23 16:30:16\",\"reportTime\":\"2025-12-23 16:30:17\",\"totalDuration\":0.195376},\"summary\":{\"total\":9,\"passed\":7,\"failed\":1,\"skipped\":1,\"error\":0},\"testCases\":[{\"id\":1,\"name\":\"test_user_login\",\"method\":\"POST\",\"path\":\"/api/user/login\",\"status\":\"passed\",\"duration\":0.00016337199485860765,\"error\":null,\"nodeid\":\"tests/test_example.py::TestUserAPI::test_user_login\"},{\"id\":2,\"name\":\"test_get_user_info\",\"method\":\"GET\",\"path\":\"/api/user/info\",\"status\":\"passed\",\"duration\":0.00011893000919371843,\"error\":null,\"nodeid\":\"tests/test_example.py::TestUserAPI::test_get_user_info\"},{\"id\":3,\"name\":\"test_update_user\",\"method\":\"PUT\",\"path\":\"/api/user/update\",\"status\":\"passed\",\"duration\":0.00011324300430715084,\"error\":null,\"nodeid\":\"tests/test_example.py::TestUserAPI::test_update_user\"},{\"id\":4,\"name\":\"test_create_order\",\"method\":\"POST\",\"path\":\"/api/order/create\",\"status\":\"failed\",\"duration\":0.0002395719930063933,\"error\":\"self = <tests.test_example.TestOrderAPI object at 0x104caa810>\\n\\n    @pytest.mark.api_method(\\\"POST\\\")\\n    @pytest.mark.api_path(\\\"/api/order/create\\\")\\n    def test_create_order(self):\\n        \\\"\\\"\\\"\\n        POST /api/order/create\\n        创建订单接口\\n        \\\"\\\"\\\"\\n        url = f\\\"{self.base_url}/api/order/create\\\"\\n        data = {\\n            \\\"product_id\\\": 123,\\n            \\\"quantity\\\": 2\\n        }\\n    \\n        # 模拟请求失败\\n        # response = requests.post(url, json=data, timeout=10)\\n        # assert response.status_code == 200\\n    \\n        # 示例：模拟失败\\n>       assert False, \\\"订单创建失败：库存不足\\\"\\nE       AssertionError: 订单创建失败：库存不足\\nE       assert False\\n\\ntests/test_example.py:96: AssertionError\",\"nodeid\":\"tests/test_example.py::TestOrderAPI::test_create_order\"},{\"id\":5,\"name\":\"test_get_order_list\",\"method\":\"GET\",\"path\":\"/api/order/list\",\"status\":\"passed\",\"duration\":0.00011975399684160948,\"error\":null,\"nodeid\":\"tests/test_example.py::TestOrderAPI::test_get_order_list\"},{\"id\":6,\"name\":\"test_delete_order\",\"method\":\"DELETE\",\"path\":\"/api/order/delete\",\"status\":\"skipped\",\"duration\":0.00011602998711168766,\"error\":\"('/Users/qiukailiang/pytest-api-reporter/tests/test_example.py', 115, 'Skipped: 依赖前置用例失败，跳过此测试')\",\"nodeid\":\"tests/test_example.py::TestOrderAPI::test_delete_order\"},{\"id\":7,\"name\":\"test_get_product_list\",\"method\":\"GET\",\"path\":\"/api/product/list\",\"status\":\"passed\",\"duration\":0.00010596998617984354,\"error\":null,\"nodeid\":\"tests/test_example.py::TestProductAPI::test_get_product_list\"},{\"id\":8,\"name\":\"test_get_product_detail\",\"method\":\"GET\",\"path\":\"/api/product/detail\",\"status\":\"passed\",\"duration\":0.00010466898675076663,\"error\":null,\"nodeid\":\"tests/test_example.py::TestProductAPI::test_get_product_detail\"},{\"id\":9,\"name\":\"test_custom_api\",\"method\":\"POST\",\"path\":\"/api/custom/endpoint\",\"status\":\"passed\",\"duration\":0.00013416699948720634,\"error\":null,\"nodeid\":\"tests/test_example.py::test_custom_api\"}]}");
+            console.log('✅ 测试报告数据加载成功');
+        } catch (e) {
+            console.error('❌ 测试报告数据解析失败:', e);
+            window.testReportData = null;
+        }
+        const testReportData = window.testReportData;
+    
+    
+        // 测试报告数据（示例数据，实际使用时需要替换）
+        
+
+        // 渲染报告数据
+        function renderReport(data) {
+            // 渲染元信息
+            document.getElementById('executionTime').textContent = data.meta.executionTime;
+            document.getElementById('reportTime').textContent = data.meta.reportTime;
+            document.getElementById('totalDuration').textContent = data.meta.totalDuration.toFixed(2) + 's';
+
+            // 渲染统计信息
+            const summary = data.summary;
+            document.getElementById('totalCases').textContent = summary.total;
+            document.getElementById('passedCases').textContent = summary.passed;
+            document.getElementById('failedCases').textContent = summary.failed;
+            document.getElementById('skippedCases').textContent = summary.skipped;
+            document.getElementById('errorCases').textContent = summary.error;
+
+            // 计算百分比
+            const total = summary.total || 1;
+            document.getElementById('passedRate').textContent = ((summary.passed / total) * 100).toFixed(1) + '%';
+            document.getElementById('failedRate').textContent = ((summary.failed / total) * 100).toFixed(1) + '%';
+            document.getElementById('skippedRate').textContent = ((summary.skipped / total) * 100).toFixed(1) + '%';
+            document.getElementById('errorRate').textContent = ((summary.error / total) * 100).toFixed(1) + '%';
+
+            // 渲染图表
+            renderChart(summary);
+
+            // 渲染测试用例列表
+            renderTestCases(data.testCases);
+        }
+
+        // 渲染图表
+        function renderChart(summary) {
+            const canvas = document.getElementById('resultChart');
+            const ctx = canvas.getContext('2d');
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = 100;
+
+            // 计算角度
+            const total = summary.total || 1;
+            const passedAngle = (summary.passed / total) * 2 * Math.PI;
+            const failedAngle = (summary.failed / total) * 2 * Math.PI;
+            const skippedAngle = (summary.skipped / total) * 2 * Math.PI;
+            const errorAngle = (summary.error / total) * 2 * Math.PI;
+
+            let currentAngle = -Math.PI / 2;
+
+            // 绘制通过（绿色）
+            if (summary.passed > 0) {
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + passedAngle);
+                ctx.closePath();
+                ctx.fillStyle = '#52c41a';
+                ctx.fill();
+                currentAngle += passedAngle;
+            }
+
+            // 绘制失败（红色）
+            if (summary.failed > 0) {
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + failedAngle);
+                ctx.closePath();
+                ctx.fillStyle = '#ff4d4f';
+                ctx.fill();
+                currentAngle += failedAngle;
+            }
+
+            // 绘制跳过（黄色）
+            if (summary.skipped > 0) {
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + skippedAngle);
+                ctx.closePath();
+                ctx.fillStyle = '#faad14';
+                ctx.fill();
+                currentAngle += skippedAngle;
+            }
+
+            // 绘制错误（橙色）
+            if (summary.error > 0) {
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + errorAngle);
+                ctx.closePath();
+                ctx.fillStyle = '#ff7875';
+                ctx.fill();
+            }
+
+            // 绘制图例
+            const legendY = centerY + radius + 30;
+            const legendItems = [
+                { label: '通过', color: '#52c41a', count: summary.passed },
+                { label: '失败', color: '#ff4d4f', count: summary.failed },
+                { label: '跳过', color: '#faad14', count: summary.skipped },
+                { label: '错误', color: '#ff7875', count: summary.error }
+            ];
+
+            let legendX = centerX - 150;
+            legendItems.forEach((item, index) => {
+                if (item.count > 0) {
+                    ctx.fillStyle = item.color;
+                    ctx.fillRect(legendX, legendY - 10, 15, 15);
+                    ctx.fillStyle = '#333';
+                    ctx.font = '14px sans-serif';
+                    ctx.fillText(`${item.label}: ${item.count}`, legendX + 20, legendY);
+                    legendX += 120;
+                }
+            });
+        }
+
+        // 渲染测试用例列表
+        function renderTestCases(testCases) {
+            const tbody = document.getElementById('testCasesBody');
+            tbody.innerHTML = '';
+
+            if (!testCases || testCases.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="no-data"><div class="no-data-icon">📋</div><div>暂无测试用例数据</div></td></tr>';
+                return;
+            }
+
+            testCases.forEach((testCase, index) => {
+                const tr = document.createElement('tr');
+                tr.className = `test-case-row ${testCase.status}`;
+                tr.setAttribute('data-status', testCase.status);
+
+                const hasError = testCase.error && testCase.status !== 'passed' && testCase.status !== 'skipped';
+                const errorId = `error-${testCase.id}`;
+
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><span class="status-badge ${testCase.status}">${getStatusText(testCase.status)}</span></td>
+                    <td><span class="method-badge ${testCase.method.toLowerCase()}">${testCase.method}</span></td>
+                    <td><code>${testCase.path}</code></td>
+                    <td>${testCase.name}</td>
+                    <td class="duration">${testCase.duration.toFixed(3)}s</td>
+                    <td>
+                        ${hasError ? `<a href="#" class="expand-btn" onclick="toggleError('${errorId}'); return false;">查看错误</a>` : '-'}
+                    </td>
+                `;
+
+                tbody.appendChild(tr);
+
+                // 如果有错误信息，添加错误详情行
+                if (hasError) {
+                    const errorTr = document.createElement('tr');
+                    errorTr.className = `error-row ${testCase.status}`;
+                    errorTr.setAttribute('data-status', testCase.status);
+                    errorTr.innerHTML = `
+                        <td colspan="7">
+                            <div class="error-detail" id="${errorId}">${escapeHtml(testCase.error)}</div>
+                        </td>
+                    `;
+                    tbody.appendChild(errorTr);
+                }
+            });
+        }
+
+        // 获取状态文本
+        function getStatusText(status) {
+            const statusMap = {
+                'passed': '通过',
+                'failed': '失败',
+                'skipped': '跳过',
+                'error': '错误'
+            };
+            return statusMap[status] || status;
+        }
+
+        // HTML转义
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 切换错误详情显示
+        function toggleError(errorId) {
+            const errorDiv = document.getElementById(errorId);
+            errorDiv.classList.toggle('show');
+        }
+
+        // 筛选功能
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // 更新按钮状态
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+
+                // 筛选表格行
+                const filter = this.getAttribute('data-filter');
+                const rows = document.querySelectorAll('.test-case-row, .error-row');
+
+                rows.forEach(row => {
+                    if (filter === 'all') {
+                        row.style.display = '';
+                    } else {
+                        const status = row.getAttribute('data-status');
+                        if (row.classList.contains('error-row')) {
+                            // 错误行跟随其对应的测试用例行
+                            row.style.display = '';
+                        } else {
+                            row.style.display = status === filter ? '' : 'none';
+                        }
+                    }
+                });
+
+                // 隐藏不匹配的错误行
+                if (filter !== 'all') {
+                    document.querySelectorAll('.error-row').forEach(errorRow => {
+                        const prevRow = errorRow.previousElementSibling;
+                        if (prevRow && prevRow.style.display === 'none') {
+                            errorRow.style.display = 'none';
+                        }
+                    });
+                }
+            });
+        });
+
+        // 页面加载时渲染报告
+        window.addEventListener('DOMContentLoaded', function() {
+            try {
+                // 如果页面中有全局变量 testReportData，使用它；否则使用默认示例数据
+                let data = null;
+                
+                if (typeof window.testReportData !== 'undefined' && window.testReportData !== null) {
+                    data = window.testReportData;
+                    console.log('✅ 使用window.testReportData数据');
+                } else if (typeof testReportData !== 'undefined' && testReportData !== null) {
+                    data = testReportData;
+                    console.log('✅ 使用testReportData数据');
+                } else {
+                    console.error('❌ 未找到测试报告数据');
+                    document.body.innerHTML = '<div style="padding: 20px; text-align: center;"><h1>❌ 测试报告数据加载失败</h1><p>请检查浏览器控制台查看详细错误信息</p></div>';
+                    return;
+                }
+                
+                if (data && data.summary && data.testCases) {
+                    console.log('✅ 数据格式正确，开始渲染报告');
+                    console.log('数据统计:', data.summary);
+                    renderReport(data);
+                } else {
+                    console.error('❌ 数据格式不正确:', data);
+                    document.body.innerHTML = '<div style="padding: 20px; text-align: center;"><h1>❌ 测试报告数据格式错误</h1><p>请检查浏览器控制台查看详细错误信息</p></div>';
+                }
+            } catch (error) {
+                console.error('❌ 渲染报告时发生错误:', error);
+                document.body.innerHTML = '<div style="padding: 20px; text-align: center;"><h1>❌ 测试报告渲染失败</h1><p>错误信息: ' + error.message + '</p><p>请检查浏览器控制台查看详细错误信息</p></div>';
+            }
+        });
+    </script>
+</body>
+</html>

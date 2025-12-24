@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>测试报告数据</title>
+</head>
+<body>
+    <h1>测试报告数据验证</h1>
+    <div id="result"></div>
+    <script>
+        try {
+            window.testReportData = JSON.parse("{\"meta\":{\"executionTime\":\"2025-12-23 11:56:36\",\"reportTime\":\"2025-12-23 11:56:37\",\"totalDuration\":0.474702},\"summary\":{\"total\":9,\"passed\":7,\"failed\":1,\"skipped\":1,\"error\":0},\"testCases\":[{\"id\":1,\"name\":\"test_user_login\",\"method\":\"POST\",\"path\":\"/api/user/login\",\"status\":\"passed\",\"duration\":0.0004457359900698066,\"error\":null,\"nodeid\":\"tests/test_api_example.py::TestUserAPI::test_user_login\"},{\"id\":2,\"name\":\"test_get_user_info\",\"method\":\"GET\",\"path\":\"/api/user/info\",\"status\":\"passed\",\"duration\":0.0007626519945915788,\"error\":null,\"nodeid\":\"tests/test_api_example.py::TestUserAPI::test_get_user_info\"},{\"id\":3,\"name\":\"test_update_user\",\"method\":\"PUT\",\"path\":\"/api/user/update\",\"status\":\"passed\",\"duration\":0.0002976740070153028,\"error\":null,\"nodeid\":\"tests/test_api_example.py::TestUserAPI::test_update_user\"},{\"id\":4,\"name\":\"test_create_order\",\"method\":\"POST\",\"path\":\"/api/order/create\",\"status\":\"failed\",\"duration\":0.00044710098882205784,\"error\":\"self = <tests.test_api_example.TestOrderAPI object at 0x10bbadad0>\\n\\n    @pytest.mark.api_method(\\\"POST\\\")\\n    @pytest.mark.api_path(\\\"/api/order/create\\\")\\n    def test_create_order(self):\\n        \\\"\\\"\\\"\\n        POST /api/order/create\\n        创建订单接口\\n        \\\"\\\"\\\"\\n        url = f\\\"{self.base_url}/api/order/create\\\"\\n        data = {\\n            \\\"product_id\\\": 123,\\n            \\\"quantity\\\": 2\\n        }\\n    \\n        # 模拟请求失败\\n        # response = requests.post(url, json=data, timeout=10)\\n        # assert response.status_code == 200\\n    \\n        # 示例：模拟失败\\n>       assert False, \\\"订单创建失败：库存不足\\\"\\nE       AssertionError: 订单创建失败：库存不足\\nE       assert False\\n\\ntests/test_api_example.py:96: AssertionError\",\"nodeid\":\"tests/test_api_example.py::TestOrderAPI::test_create_order\"},{\"id\":5,\"name\":\"test_get_order_list\",\"method\":\"GET\",\"path\":\"/api/order/list\",\"status\":\"passed\",\"duration\":0.00011963298311457038,\"error\":null,\"nodeid\":\"tests/test_api_example.py::TestOrderAPI::test_get_order_list\"},{\"id\":6,\"name\":\"test_delete_order\",\"method\":\"DELETE\",\"path\":\"/api/order/delete\",\"status\":\"skipped\",\"duration\":0.00013557999045588076,\"error\":\"('/Users/qiukailiang/data/tests/test_api_example.py', 115, 'Skipped: 依赖前置用例失败，跳过此测试')\",\"nodeid\":\"tests/test_api_example.py::TestOrderAPI::test_delete_order\"},{\"id\":7,\"name\":\"test_get_product_list\",\"method\":\"GET\",\"path\":\"/api/product/list\",\"status\":\"passed\",\"duration\":0.00011060101678594947,\"error\":null,\"nodeid\":\"tests/test_api_example.py::TestProductAPI::test_get_product_list\"},{\"id\":8,\"name\":\"test_get_product_detail\",\"method\":\"GET\",\"path\":\"/api/product/detail\",\"status\":\"passed\",\"duration\":0.00011283298954367638,\"error\":null,\"nodeid\":\"tests/test_api_example.py::TestProductAPI::test_get_product_detail\"},{\"id\":9,\"name\":\"test_custom_api\",\"method\":\"POST\",\"path\":\"/api/custom/endpoint\",\"status\":\"passed\",\"duration\":0.00010679298429749906,\"error\":null,\"nodeid\":\"tests/test_api_example.py::test_custom_api\"}]}");
+            const data = window.testReportData;
+            document.getElementById('result').innerHTML = `
+                <h2>✅ 数据加载成功</h2>
+                <p>总用例数: ${data.summary.total}</p>
+                <p>通过: ${data.summary.passed}</p>
+                <p>失败: ${data.summary.failed}</p>
+                <p>测试用例数: ${data.testCases.length}</p>
+                <h3>测试用例列表:</h3>
+                <ul>
+                    ${data.testCases.map(c => `<li>${c.name} - ${c.status}</li>`).join('')}
+                </ul>
+            `;
+        } catch (e) {
+            document.getElementById('result').innerHTML = `
+                <h2>❌ 数据加载失败</h2>
+                <p>错误: ${e.message}</p>
+            `;
+            console.error('错误:', e);
+        }
+    </script>
+</body>
+</html>
